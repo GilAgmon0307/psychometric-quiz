@@ -68,7 +68,7 @@
     <button class="mode" data-mode="analogy"><span class="ic">🔗</span><div><b>אנלוגיות</b><span id="cAna"></span></div></button>
     <button class="mode" data-mode="mix"><span class="ic">🎲</span><div><b>מעורב</b><span>מילים ואנלוגיות לסירוגין</span></div></button>
     <button class="mode" data-mode="mistakes"><span class="ic">🔁</span><div><b>חזרה על טעויות</b><span id="cMis"></span></div></button>
-    <p class="foot">📖 כל המילים באוצר המילים הופיעו בפועל במבחנים הרשמיים של מאל"ו (אביב 2023 עד קיץ 2026), ולכל מילה מצוין המבחן שבו היא הופיעה. הפירושים נכתבו לצורך התרגול.<br>🔗 4 אנלוגיות הן דוגמאות מ<a href="https://www.nite.org.il/files/psych/new_psych/verbal-hebrew.pdf" target="_blank" rel="noopener">חוברת ההדרכה הרשמית</a>. שאר האנלוגיות מקוריות, בנויות על סוגי היחסים שחוזרים במבחנים.<br>📝 למבחנים המלאים (שמותר לתרגל באופן אישי): <a href="https://www.nite.org.il/psychometric-entrance-test/preparation/hebrew-practice-tests/" target="_blank" rel="noopener">אתר מאל"ו</a><br>📱 אפשר להוסיף למסך הבית: שיתוף ← "הוסף למסך הבית".</p>
+    <p class="foot">📖 כל המילים באוצר המילים הופיעו בפועל במבחנים הרשמיים של מאל"ו (אביב 2023 עד קיץ 2026), ולכל מילה מצוין המבחן שבו היא הופיעה. הפירושים נכתבו לצורך התרגול.<br>🔗 4 אנלוגיות הן דוגמאות מ<a href="https://www.nite.org.il/files/psych/new_psych/verbal-hebrew.pdf" target="_blank" rel="noopener">חוברת ההדרכה הרשמית</a>. שאר האנלוגיות מקוריות: הן בנויות על סוגי היחסים שחוזרים במבחנים, ורובן משתמשות במילים מהמאגר – כך שכל שאלה מתרגלת גם יחס וגם אוצר מילים.<br>📝 למבחנים המלאים (שמותר לתרגל באופן אישי): <a href="https://www.nite.org.il/psychometric-entrance-test/preparation/hebrew-practice-tests/" target="_blank" rel="noopener">אתר מאל"ו</a><br>📱 אפשר להוסיף למסך הבית: שיתוף ← "הוסף למסך הבית".</p>
   </section>
 
   <section id="quiz" class="hidden">
@@ -96,6 +96,7 @@
 
 </div>
 <script src="data.js"></script>
+<script src="data2.js"></script>
 <script>
 const ROUND = 15;
 const $ = id => document.getElementById(id);
@@ -103,7 +104,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const lines = s => s.trim().split('\n').map(l => l.trim()).filter(Boolean);
 
 const VOCAB = lines(VOCAB_RAW).map(l => { const [w, ok, d1, d2, d3, src] = l.split('|'); return { id: 'v:' + w, type: 'vocab', word: w, options: [ok, d1, d2, d3], correct: 0, src, expl: `<b>${w}</b> = ${ok}` }; });
-const ANALOGY = lines(ANALOGY_RAW).map(l => { const p = l.split('|'); return { id: 'a:' + p[0], type: 'analogy', word: p[0], options: p.slice(1, 5), correct: +p[5] - 1, expl: p[6], official: p[7] === 'official' }; });
+const ANALOGY = lines(ANALOGY_RAW + String.fromCharCode(10) + ANALOGY_RAW_2).map(l => { const p = l.split('|'); return { id: 'a:' + p[0], type: 'analogy', word: p[0], options: p.slice(1, 5), correct: +p[5] - 1, expl: p[6], official: p[7] === 'official' }; });
 const ALL = [...VOCAB, ...ANALOGY];
 
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('pq_mistakes') || '[]'); } catch { return []; } }, set: v => localStorage.setItem('pq_mistakes', JSON.stringify(v)) };
@@ -129,7 +130,7 @@ function start(m) {
   if (m === 'vocab') pool = shuffle(VOCAB);
   else if (m === 'analogy') pool = shuffle(ANALOGY);
   else if (m === 'mistakes') { const ids = store.get(); pool = shuffle(ALL.filter(q => ids.includes(q.id))); if (!pool.length) return; }
-  else { const v = shuffle(VOCAB), a = shuffle(ANALOGY); pool = []; while (v.length || a.length) { if (v.length) pool.push(v.pop()); if (a.length) pool.push(a.pop()); } }
+  else { const v = shuffle(VOCAB), a = shuffle(ANALOGY); pool = []; while (v.length || a.length) { if (v.length) pool.push(v.pop()); if (a.length) { const prev = pool[pool.length - 1]; let k = a.length - 1; if (prev && prev.type === 'vocab') { const j = a.findIndex(q => !(q.word + ' ' + q.options.join(' ')).includes(prev.word)); if (j >= 0) k = j; } pool.push(a.splice(k, 1)[0]); } } }
   deck = pool.slice(0, ROUND); idx = 0; score = 0; results = [];
   show('quiz'); render();
 }
