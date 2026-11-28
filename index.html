@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="פסיכו-קוויז">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg">
+<title>פסיכו-קוויז · אוצר מילים ואנלוגיות</title>
+<style>
+  :root{--bg:#f4f3ff;--card:#fff;--ink:#1e1b4b;--muted:#6b7280;--pri:#4f46e5;--ok:#16a34a;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:26px;margin:8px 0 4px;text-align:center}
+  .sub{color:var(--muted);text-align:center;margin:0 0 22px;font-size:15px}
+  .mode{display:flex;align-items:center;gap:14px;width:100%;background:var(--card);border:0;border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:0 2px 10px #4f46e51a;font:inherit;text-align:right;cursor:pointer;color:var(--ink)}
+  .mode:active{transform:scale(.98)}
+  .mode .ic{font-size:30px}
+  .mode b{display:block;font-size:18px}
+  .mode span{color:var(--muted);font-size:14px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:15px;color:var(--muted)}
+  .back{background:none;border:0;font:inherit;color:var(--pri);cursor:pointer;padding:6px 0}
+  .bar{height:6px;background:#e0e7ff;border-radius:9px;overflow:hidden;margin-bottom:16px}
+  .bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+  .card{background:var(--card);border-radius:20px;padding:22px 18px;box-shadow:0 2px 14px #4f46e51f}
+  .tag{display:inline-block;font-size:12px;background:#eef2ff;color:var(--pri);padding:3px 10px;border-radius:99px;margin-bottom:10px}
+  .tag.off{background:#fef3c7;color:#92400e}
+  .q{font-size:15px;color:var(--muted);margin:0 0 6px}
+  .word{font-size:30px;font-weight:800;margin:0 0 18px;text-align:center}
+  .opt{display:block;width:100%;text-align:right;font:inherit;font-size:17px;background:#f8fafc;border:2px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;color:var(--ink)}
+  .opt .n{color:var(--muted);margin-left:8px}
+  .opt.ok{background:var(--okbg);border-color:var(--ok)}
+  .opt.bad{background:var(--badbg);border-color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .fb{margin-top:6px;padding:14px;border-radius:14px;font-size:15px;line-height:1.55;display:none}
+  .fb.ok{background:var(--okbg);display:block}
+  .fb.bad{background:var(--badbg);display:block}
+  .fb b{font-size:17px}
+  .next{display:none;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--pri);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+  .score{font-size:56px;font-weight:800;text-align:center;margin:10px 0}
+  .btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:var(--pri);color:#fff;font:inherit;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer}
+  .btn.sec{background:#e0e7ff;color:var(--pri)}
+  .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px;line-height:1.6}
+  .foot a{color:var(--pri)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home">
+    <h1>🧠 פסיכו-קוויז</h1>
+    <p class="sub">אוצר מילים ואנלוגיות לפסיכומטרי · בלי הגבלת זמן</p>
+    <button class="mode" data-mode="vocab"><span class="ic">📖</span><div><b>אוצר מילים</b><span id="cVocab"></span></div></button>
+    <button class="mode" data-mode="analogy"><span class="ic">🔗</span><div><b>אנלוגיות</b><span id="cAna"></span></div></button>
+    <button class="mode" data-mode="mix"><span class="ic">🎲</span><div><b>מעורב</b><span>מילים ואנלוגיות לסירוגין</span></div></button>
+    <button class="mode" data-mode="mistakes"><span class="ic">🔁</span><div><b>חזרה על טעויות</b><span id="cMis"></span></div></button>
+    <p class="foot">האנלוגיות המסומנות ב"שאלה רשמית" לקוחות מ<a href="https://www.nite.org.il/files/psych/new_psych/verbal-hebrew.pdf" target="_blank" rel="noopener">חוברת ההדרכה של מאל"ו</a>. שאר השאלות נכתבו במבנה ובסגנון של הבחינה.<br>אפשר להוסיף לדף הבית: שיתוף ← "הוסף למסך הבית".</p>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="top"><button class="back" id="backBtn">→ חזרה</button><span id="prog"></span><span id="sc"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="card">
+      <div id="tag" class="tag"></div>
+      <p class="q" id="qText"></p>
+      <div class="word" id="qWord"></div>
+      <div id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <button class="next" id="nextBtn">הבא ←</button>
+    </div>
+  </section>
+
+  <section id="end" class="hidden">
+    <h1>סיימת! 🎉</h1>
+    <div class="score" id="final"></div>
+    <p class="sub" id="finalTxt"></p>
+    <button class="btn" id="againBtn">עוד סבב</button>
+    <button class="btn sec" id="homeBtn">לתפריט</button>
+    <button class="btn sec" id="shareBtn">📤 שלח לחבר</button>
+  </section>
+
+</div>
+<script src="data.js"></script>
+<script>
+const ROUND = 15;
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lines = s => s.trim().split('\n').map(l => l.trim()).filter(Boolean);
+
+const VOCAB = lines(VOCAB_RAW).map(l => { const [w, ok, ...d] = l.split('|'); return { id: 'v:' + w, type: 'vocab', word: w, options: [ok, ...d], correct: 0, expl: `<b>${w}</b> = ${ok}` }; });
+const ANALOGY = lines(ANALOGY_RAW).map(l => { const p = l.split('|'); return { id: 'a:' + p[0], type: 'analogy', word: p[0], options: p.slice(1, 5), correct: +p[5] - 1, expl: p[6], official: p[7] === 'official' }; });
+const ALL = [...VOCAB, ...ANALOGY];
+
+const store = { get: () => { try { return JSON.parse(localStorage.getItem('pq_mistakes') || '[]'); } catch { return []; } }, set: v => localStorage.setItem('pq_mistakes', JSON.stringify(v)) };
+
+let deck = [], idx = 0, score = 0, mode = 'mix';
+
+function refreshHome() {
+  $('cVocab').textContent = `${VOCAB.length} מילים · סבב של ${ROUND}`;
+  $('cAna').textContent = `${ANALOGY.length} שאלות · כולל שאלות רשמיות`;
+  const m = store.get().length;
+  $('cMis').textContent = m ? `${m} שאלות שטעית בהן` : 'עוד אין טעויות 👌';
+}
+function show(id) { ['home', 'quiz', 'end'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+
+function start(m) {
+  mode = m;
+  let pool;
+  if (m === 'vocab') pool = shuffle(VOCAB);
+  else if (m === 'analogy') pool = shuffle(ANALOGY);
+  else if (m === 'mistakes') { const ids = store.get(); pool = shuffle(ALL.filter(q => ids.includes(q.id))); if (!pool.length) return; }
+  else { const v = shuffle(VOCAB), a = shuffle(ANALOGY); pool = []; while (v.length || a.length) { if (v.length) pool.push(v.pop()); if (a.length) pool.push(a.pop()); } }
+  deck = pool.slice(0, ROUND); idx = 0; score = 0;
+  show('quiz'); render();
+}
+
+function render() {
+  const q = deck[idx];
+  $('prog').textContent = `${idx + 1} / ${deck.length}`;
+  $('sc').textContent = `✅ ${score}`;
+  $('barFill').style.width = (idx / deck.length * 100) + '%';
+  const tag = $('tag');
+  tag.className = 'tag' + (q.official ? ' off' : '');
+  tag.textContent = q.type === 'vocab' ? 'אוצר מילים' : (q.official ? 'אנלוגיה · שאלה רשמית מאל"ו' : 'אנלוגיה');
+  $('qText').textContent = q.type === 'vocab' ? 'מה פירוש המילה?' : 'מצאו את הזוג שהיחס בו הוא הדומה ביותר ליחס בזוג המודגש (יש חשיבות לסדר):';
+  $('qWord').textContent = q.word;
+  const order = shuffle(q.options.map((_, i) => i));
+  const box = $('opts'); box.innerHTML = '';
+  order.forEach((oi, k) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.dataset.i = oi;
+    b.innerHTML = `<span class="n">(${k + 1})</span>${q.options[oi]}`;
+    b.onclick = () => answer(oi);
+    box.appendChild(b);
+  });
+  $('fb').className = 'fb'; $('fb').innerHTML = '';
+  $('nextBtn').style.display = 'none';
+}
+
+function answer(oi) {
+  const q = deck[idx], ok = oi === q.correct;
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    const i = +b.dataset.i;
+    if (i === q.correct) b.classList.add('ok');
+    else if (i === oi) b.classList.add('bad');
+  });
+  let mis = store.get();
+  if (ok) { score++; mis = mis.filter(x => x !== q.id); }
+  else if (!mis.includes(q.id)) mis.push(q.id);
+  store.set(mis);
+  if (navigator.vibrate) navigator.vibrate(ok ? 30 : [60, 40, 60]);
+  const fb = $('fb');
+  fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = `<b>${ok ? '✅ נכון!' : '❌ לא נכון'}</b><br>${q.type === 'analogy' ? '<b>התשובה: ' + q.options[q.correct] + '</b><br>' : ''}${q.expl}`;
+  $('sc').textContent = `✅ ${score}`;
+  $('nextBtn').style.display = 'block';
+  $('nextBtn').textContent = idx + 1 < deck.length ? 'הבא ←' : 'לתוצאות ←';
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+$('nextBtn').onclick = () => { idx++; if (idx < deck.length) render(); else finish(); };
+function finish() {
+  $('final').textContent = `${score}/${deck.length}`;
+  const p = score / deck.length;
+  $('finalTxt').textContent = p === 1 ? 'מושלם! 🏆' : p >= .8 ? 'מצוין, כמעט שם!' : p >= .5 ? 'יפה! עוד קצת תרגול 💪' : 'כל טעות = מילה שתזכור. נסה שוב!';
+  show('end');
+}
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => start(b.dataset.mode));
+$('backBtn').onclick = () => { refreshHome(); show('home'); };
+$('homeBtn').onclick = () => { refreshHome(); show('home'); };
+$('againBtn').onclick = () => start(mode === 'mistakes' && !store.get().length ? 'mix' : mode);
+$('shareBtn').onclick = async () => {
+  const data = { title: 'פסיכו-קוויז', text: `עשיתי ${$('final').textContent} בפסיכו-קוויז – אוצר מילים ואנלוגיות לפסיכומטרי. נסה גם:`, url: location.href.split('#')[0] };
+  if (navigator.share) { try { await navigator.share(data); } catch {} }
+  else { window.open('https://wa.me/?text=' + encodeURIComponent(data.text + ' ' + data.url)); }
+};
+refreshHome();
+</script>
+</body>
+</html>
