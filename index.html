@@ -47,6 +47,15 @@
   .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px;line-height:1.6}
   .foot a{color:var(--pri)}
   .hidden{display:none}
+  #timer{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+  .tstat{display:flex;justify-content:space-around;text-align:center;margin-bottom:12px}
+  .tstat b{display:block;font-size:22px}
+  .tstat span{font-size:12px;color:var(--muted)}
+  .trow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #eef;font-size:15px}
+  .trow .w{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trow .t{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .pace{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.5}
+  #times{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -54,16 +63,16 @@
 
   <section id="home">
     <h1>🧠 פסיכו-קוויז</h1>
-    <p class="sub">אוצר מילים ואנלוגיות לפסיכומטרי · בלי הגבלת זמן</p>
+    <p class="sub">אוצר מילים ואנלוגיות לפסיכומטרי · בלי הגבלת זמן, עם מדידת זמן לכל שאלה</p>
     <button class="mode" data-mode="vocab"><span class="ic">📖</span><div><b>אוצר מילים</b><span id="cVocab"></span></div></button>
     <button class="mode" data-mode="analogy"><span class="ic">🔗</span><div><b>אנלוגיות</b><span id="cAna"></span></div></button>
     <button class="mode" data-mode="mix"><span class="ic">🎲</span><div><b>מעורב</b><span>מילים ואנלוגיות לסירוגין</span></div></button>
     <button class="mode" data-mode="mistakes"><span class="ic">🔁</span><div><b>חזרה על טעויות</b><span id="cMis"></span></div></button>
-    <p class="foot">האנלוגיות המסומנות ב"שאלה רשמית" לקוחות מ<a href="https://www.nite.org.il/files/psych/new_psych/verbal-hebrew.pdf" target="_blank" rel="noopener">חוברת ההדרכה של מאל"ו</a>. שאר השאלות נכתבו במבנה ובסגנון של הבחינה.<br>אפשר להוסיף לדף הבית: שיתוף ← "הוסף למסך הבית".</p>
+    <p class="foot">📖 כל המילים באוצר המילים הופיעו בפועל במבחנים הרשמיים של מאל"ו (אביב 2023 עד קיץ 2026), ולכל מילה מצוין המבחן שבו היא הופיעה. הפירושים נכתבו לצורך התרגול.<br>🔗 4 אנלוגיות הן דוגמאות מ<a href="https://www.nite.org.il/files/psych/new_psych/verbal-hebrew.pdf" target="_blank" rel="noopener">חוברת ההדרכה הרשמית</a>. שאר האנלוגיות מקוריות, בנויות על סוגי היחסים שחוזרים במבחנים.<br>📝 למבחנים המלאים (שמותר לתרגל באופן אישי): <a href="https://www.nite.org.il/psychometric-entrance-test/preparation/hebrew-practice-tests/" target="_blank" rel="noopener">אתר מאל"ו</a><br>📱 אפשר להוסיף למסך הבית: שיתוף ← "הוסף למסך הבית".</p>
   </section>
 
   <section id="quiz" class="hidden">
-    <div class="top"><button class="back" id="backBtn">→ חזרה</button><span id="prog"></span><span id="sc"></span></div>
+    <div class="top"><button class="back" id="backBtn">→ חזרה</button><span id="prog"></span><span id="timer">⏱ 0:00</span><span id="sc"></span></div>
     <div class="bar"><i id="barFill"></i></div>
     <div class="card">
       <div id="tag" class="tag"></div>
@@ -79,6 +88,7 @@
     <h1>סיימת! 🎉</h1>
     <div class="score" id="final"></div>
     <p class="sub" id="finalTxt"></p>
+    <div class="card" id="times"></div>
     <button class="btn" id="againBtn">עוד סבב</button>
     <button class="btn sec" id="homeBtn">לתפריט</button>
     <button class="btn sec" id="shareBtn">📤 שלח לחבר</button>
@@ -92,17 +102,22 @@ const $ = id => document.getElementById(id);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const lines = s => s.trim().split('\n').map(l => l.trim()).filter(Boolean);
 
-const VOCAB = lines(VOCAB_RAW).map(l => { const [w, ok, ...d] = l.split('|'); return { id: 'v:' + w, type: 'vocab', word: w, options: [ok, ...d], correct: 0, expl: `<b>${w}</b> = ${ok}` }; });
+const VOCAB = lines(VOCAB_RAW).map(l => { const [w, ok, d1, d2, d3, src] = l.split('|'); return { id: 'v:' + w, type: 'vocab', word: w, options: [ok, d1, d2, d3], correct: 0, src, expl: `<b>${w}</b> = ${ok}` }; });
 const ANALOGY = lines(ANALOGY_RAW).map(l => { const p = l.split('|'); return { id: 'a:' + p[0], type: 'analogy', word: p[0], options: p.slice(1, 5), correct: +p[5] - 1, expl: p[6], official: p[7] === 'official' }; });
 const ALL = [...VOCAB, ...ANALOGY];
 
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('pq_mistakes') || '[]'); } catch { return []; } }, set: v => localStorage.setItem('pq_mistakes', JSON.stringify(v)) };
 
-let deck = [], idx = 0, score = 0, mode = 'mix';
+let deck = [], idx = 0, score = 0, mode = 'mix', results = [], t0 = 0, tick = null;
+const EXAM_PACE = Math.round(20 * 60 / 23); // פרק מילולי: 23 שאלות ב-20 דקות
+const fmt = s => s < 60 ? `${s} שנ'` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} דק'`;
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function stopTimer() { clearInterval(tick); tick = null; }
+function startTimer() { stopTimer(); t0 = Date.now(); $('timer').textContent = '⏱ 0:00'; tick = setInterval(() => { $('timer').textContent = '⏱ ' + clock(Math.floor((Date.now() - t0) / 1000)); }, 250); }
 
 function refreshHome() {
-  $('cVocab').textContent = `${VOCAB.length} מילים · סבב של ${ROUND}`;
-  $('cAna').textContent = `${ANALOGY.length} שאלות · כולל שאלות רשמיות`;
+  $('cVocab').textContent = `${VOCAB.length} מילים וביטויים מתוך מבחנים אמיתיים`;
+  $('cAna').textContent = `${ANALOGY.length} שאלות · כולל דוגמאות רשמיות`;
   const m = store.get().length;
   $('cMis').textContent = m ? `${m} שאלות שטעית בהן` : 'עוד אין טעויות 👌';
 }
@@ -115,7 +130,7 @@ function start(m) {
   else if (m === 'analogy') pool = shuffle(ANALOGY);
   else if (m === 'mistakes') { const ids = store.get(); pool = shuffle(ALL.filter(q => ids.includes(q.id))); if (!pool.length) return; }
   else { const v = shuffle(VOCAB), a = shuffle(ANALOGY); pool = []; while (v.length || a.length) { if (v.length) pool.push(v.pop()); if (a.length) pool.push(a.pop()); } }
-  deck = pool.slice(0, ROUND); idx = 0; score = 0;
+  deck = pool.slice(0, ROUND); idx = 0; score = 0; results = [];
   show('quiz'); render();
 }
 
@@ -126,7 +141,7 @@ function render() {
   $('barFill').style.width = (idx / deck.length * 100) + '%';
   const tag = $('tag');
   tag.className = 'tag' + (q.official ? ' off' : '');
-  tag.textContent = q.type === 'vocab' ? 'אוצר מילים' : (q.official ? 'אנלוגיה · שאלה רשמית מאל"ו' : 'אנלוגיה');
+  tag.textContent = q.type === 'vocab' ? `הופיעה במבחן מאל"ו · ${q.src}` : (q.official ? 'אנלוגיה · דוגמה רשמית מחוברת מאל"ו' : 'אנלוגיה · בסגנון המבחן');
   $('qText').textContent = q.type === 'vocab' ? 'מה פירוש המילה?' : 'מצאו את הזוג שהיחס בו הוא הדומה ביותר ליחס בזוג המודגש (יש חשיבות לסדר):';
   $('qWord').textContent = q.word;
   const order = shuffle(q.options.map((_, i) => i));
@@ -140,10 +155,14 @@ function render() {
   });
   $('fb').className = 'fb'; $('fb').innerHTML = '';
   $('nextBtn').style.display = 'none';
+  startTimer();
 }
 
 function answer(oi) {
   const q = deck[idx], ok = oi === q.correct;
+  const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+  stopTimer(); $('timer').textContent = '⏱ ' + clock(secs);
+  results.push({ word: q.word, ok, secs });
   document.querySelectorAll('.opt').forEach(b => {
     b.disabled = true;
     const i = +b.dataset.i;
@@ -157,7 +176,7 @@ function answer(oi) {
   if (navigator.vibrate) navigator.vibrate(ok ? 30 : [60, 40, 60]);
   const fb = $('fb');
   fb.className = 'fb ' + (ok ? 'ok' : 'bad');
-  fb.innerHTML = `<b>${ok ? '✅ נכון!' : '❌ לא נכון'}</b><br>${q.type === 'analogy' ? '<b>התשובה: ' + q.options[q.correct] + '</b><br>' : ''}${q.expl}`;
+  fb.innerHTML = `<b>${ok ? '✅ נכון!' : '❌ לא נכון'}</b> · ⏱ ${fmt(secs)}<br>${q.type === 'analogy' ? '<b>התשובה: ' + q.options[q.correct] + '</b><br>' : ''}${q.expl}`;
   $('sc').textContent = `✅ ${score}`;
   $('nextBtn').style.display = 'block';
   $('nextBtn').textContent = idx + 1 < deck.length ? 'הבא ←' : 'לתוצאות ←';
@@ -169,10 +188,15 @@ function finish() {
   $('final').textContent = `${score}/${deck.length}`;
   const p = score / deck.length;
   $('finalTxt').textContent = p === 1 ? 'מושלם! 🏆' : p >= .8 ? 'מצוין, כמעט שם!' : p >= .5 ? 'יפה! עוד קצת תרגול 💪' : 'כל טעות = מילה שתזכור. נסה שוב!';
+  const tot = results.reduce((a, r) => a + r.secs, 0), avg = Math.round(tot / results.length);
+  const slow = results.reduce((m, r) => r.secs > m.secs ? r : m, results[0]);
+  $('times').innerHTML = `<div class="tstat"><div><b>${fmt(avg)}</b><span>ממוצע לשאלה</span></div><div><b>${fmt(tot)}</b><span>זמן כולל</span></div><div><b>${fmt(slow.secs)}</b><span>השאלה הארוכה</span></div></div>`
+    + results.map((r, i) => `<div class="trow"><span>${r.ok ? '✅' : '❌'}</span><span class="w">${i + 1}. ${r.word}</span><span class="t">${fmt(r.secs)}</span></div>`).join('')
+    + `<p class="pace">לשם השוואה: בבחינה האמיתית פרק מילולי הוא 23 שאלות ב-20 דקות, כלומר בערך ${EXAM_PACE} שניות לשאלה בממוצע. לפי חוברת ההדרכה, אנלוגיות דורשות פחות זמן משאר סוגי השאלות.</p>`;
   show('end');
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => start(b.dataset.mode));
-$('backBtn').onclick = () => { refreshHome(); show('home'); };
+$('backBtn').onclick = () => { stopTimer(); refreshHome(); show('home'); };
 $('homeBtn').onclick = () => { refreshHome(); show('home'); };
 $('againBtn').onclick = () => start(mode === 'mistakes' && !store.get().length ? 'mix' : mode);
 $('shareBtn').onclick = async () => {
